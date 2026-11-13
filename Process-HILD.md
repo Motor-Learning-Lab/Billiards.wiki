@@ -1,9 +1,12 @@
-# HILD in Billiards
+| Field | Value |
+|---|---|
+| **Kind** | process |
+| **Status** | draft |
 
-**Kind:** process | **Status:** draft — not researcher-confirmed.
+# HILD workflow
 
-Use [Issues](https://github.com/ayyyeeeee/Billiards/issues) to record bounded work and authorization, and [PRs](https://github.com/ayyyeeeee/Billiards/pulls) to review implementation and verification before researcher-approved merge.
+Use a bounded Issue, an isolated branch, verified implementation, and an explanatory PR. Researcher reviews and merges; no automated merge. Method pages explain purpose, data, filters, algorithms, outputs and limitations. Only the researcher marks understanding confirmed.
 
-The authoritative progress record remains [TASK_STATE](https://github.com/ayyyeeeee/Billiards/blob/maintenance/organize-workspace/tools/outlier_batch/TASK_STATE.md). This Wiki is an explanation, not a duplicate plan.
+Current organization scope: #5. Primary scientific-method choice: #2. Initial migration #1 completed; private-Wiki availability #3 superseded by explicit PUBLIC decision. PR #6 replaces PR #4; main remains unmerged pending researcher approval.
 
-CSV files are preserved byte-for-byte, including historical/test CSVs. Videos remain local and inventoried. Never alter measurements or labels to improve appearances. Implementation, verification, scientific acceptance and researcher understanding are separate states. Only the researcher can confirm understanding or approve merging.
+The single overall handoff is tools/outlier_batch/TASK_STATE.md; HILD/plan.md only points there. App-specific history remains learning_curve_tool/TASK_STATE.md. HILD/journal records milestones. Hooks are disabled. Preserve every CSV and all local videos; never upload videos or rerun historical preprocessing/outlier labeling over reviewed data.

@@ -1,16 +1,22 @@
-# Functional guide
+| Field | Value |
+|---|---|
+| **Kind** | guide |
+| **Status** | draft |
 
-**Kind:** guide | **Status:** draft.
+# Methods and figure guide
 
-The [README](https://github.com/ayyyeeeee/Billiards/blob/maintenance/organize-workspace/README.md) maps each category to its code/output location.
+- [[Figure-Robust-Baseline-Transfer]]
+- [[Figure-Single-Participant]]
+- [[Figure2-Normalized-Learning]]
+- [[Figure3-Transfer-Raincloud]]
+- [[Figure4-Phase-Space]]
+- [[Figure5-Paired-Effects]]
+- [[Figure6-MSE-Decomposition]]
+- [[Figure7-Between-Group-Contrasts]]
+- [[Method-Historical-Outlier-Detection]]
+- [[Method-Signed-Preprocessing]]
+- [[Method-Student-t-Censoring]]
 
-1. Participant folders 01–30: measurements, processed CSVs and labeled training; videos local-only.
-2. `process_experiment_csv.py`: preprocessing; `tools/outlier_batch`: historical labeling and robust/censor models.
-3. `learning_curve_tool`: desktop learning application; `learning_curves`: current participant outputs.
-4. `plot_baseline_vs_transfer.py`: robust group comparisons.
-5. `plot_publication_figures.py`: Figures2–4; `plot_supplementary_analyses.py`: Figures5–7.
-6. Tests, manifests, and migration records: verification and provenance, not expendable raw data.
+Data: data/participants. Processing: processing/. Student-t: analysis/robust. Figures: plots/. Results: results/. Tests: tests/. Root legacy names are compatibility launchers. Figure5/6/7 implementations are separately in plots/supplementary/paired_effects.py, decomposition.py, group_contrasts.py; shared statistics in statistics.py.
 
-## Scientific distinction awaiting review
-
-The robust app fits Student-t mean/scale splines with censor handling. Figure2 instead uses normalized10-shot block summaries and exponential least-squares fits. Supplemental figures summarize observed scores and use participant Bootstrap. Existing selection rules differ between entry points. No statistical unification was performed during repository organization.
+Scope: [#5](https://github.com/ayyyeeeee/Billiards/issues/5). Scientific decisions: [#2](https://github.com/ayyyeeeee/Billiards/issues/2). No automatic merge or understood status.
