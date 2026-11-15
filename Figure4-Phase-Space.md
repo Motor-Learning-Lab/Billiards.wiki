@@ -4,28 +4,24 @@
 | **Status** | draft |
 | **Branch** | codex/modularize-research-workflows |
 
-# Figure 4：二维参与者状态与协方差椭圆
-## 状态与实现
-方法草案 draft；`plots/publication/phase_space.py` 的ellipse_geometry、draw_phase_space，由publication loader供数。路径待重构映射。不是已确认的解耦机制证据。
+# Figure 4: participant phase space and covariance ellipses
+## Input and meaning of a point
+Draft account of plots/publication/phase_space.py: ellipse_geometry and draw_phase_space. Only Both-task baseline/test is used. Within each stage, a participant's two signed means are computed from trials jointly valid for strength and angle. Input requires exactly one finite pre/post pair per participant in a consistent group, and at least three participants per group.
 
-## 每个点是什么
-只使用Both-task的baseline/test。每阶段先取力度与角度**同一行均有效**的试次，再计算各人的带符号二维均值。输入每人必须一对pre/post，组别一致，有限值；每组至少3人。点不是单次击球，椭圆不是个人动作噪声。
+Each point is a participant mean, not an individual trial. Coordinates are divided by the pooled baseline SD of participant means for their respective channel: x=angle/s_angle,y=strength/s_strength. No mean is subtracted, so zero remains the target. Common denominators span all groups and both stages; raw-unit coordinates are also exported.
 
-力度与角度量纲不同，分别除以所有受试者baseline阶段个人均值的样本SD：x=angle/s_angle，y=strength/s_strength。没有减去组均值，原点仍为靶心。尺度跨组/阶段相同；原单位坐标同时导出。
+## Ellipse construction
+For each group/stage, sample covariance Σ (ddof=1) is decomposed into eigenvalues λ_j and eigenvectors. Semi-axes are r_j=√(χ²_2,.95 λ_j); area=πr_1r_2; center is the participant mean.
 
-## 椭圆算法
-对每组/阶段二维个人均值计算样本协方差Σ（ddof=1），特征分解Σ=VΛVᵀ，半轴r_j=√(χ²_2,.95 λ_j)。面积=πr_1r_2，中心=参与者均值。这里是**95%正态参考分布轮廓**，不是组均值95%置信区间；没有除以n，也没有Hotelling有限样本修正。
+This is a **95% normal-reference distribution contour**, not a95%CI for the group mean and not within-person trial noise. There is no division by n or finite-sample Hotelling correction. ΔArea%=100(Area_post/Area_pre−1); a zero baseline area leaves the ratio undefined. Arrows show actual post-minus-pre centroid drift; center distances, axis variance ratios and changes are exported.
 
-面积变化率=100×(Area_post/Area_pre−1)，baseline面积0时比例不可定义。中心箭头=post中心−pre中心，并导出各轴中心变化、中心距离、方差比。坐标统一对称且equal aspect，范围包含全部点和旋转椭圆的轴向外沿，额外10%留白。
+## Display and outputs
+15×5 inches,1×3 groups, gray pre and group-colored post, individual connecting lines and group centroid arrows. Equal aspect and common symmetric limits contain all points and exact rotated-ellipse coordinate extrema plus10% margin. Outputs: figure4_phase_space.png/pdf, _coordinates.csv, _summary.csv and _caption.txt.
 
-## 版面与产物
-15×5英寸，1×3三组；pre灰色、post组颜色，个体配对细线说明转移，箭头表示组中心变化。输出figure4_phase_space.png/pdf及_coordinates.csv、_summary.csv、_caption.txt。CSV保留原尺度和标准化尺度，便于审查归一化。
+## Interpretation and verification
+Group-specific one-axis or two-axis contraction is a hypothesis, not a programmed outcome. Baseline averages roughly10 trials and post roughly30, so participant means have different measurement precision. Apparent contraction can partly reflect that difference. Between-person heterogeneity, measurement error and correlation also shape ellipses; they do not prove motor-control decoupling.
 
-## 可以与不可以推断什么
-双向/单向收缩是待观察假说，代码不保证它发生。baseline约10球、post约30球，个人均值估计精度不同，椭圆变小可能部分源于后测平均了更多击球。协方差还受参与者差异、测量误差和相关性影响；不能仅靠椭圆形状“证明”独立控制机制。需进一步试次层模型或匹配试次数敏感性分析，不能改图使之符合假说。
-
-## 验证
-test_plots/publication/phase_space.py验证几何和输入结构；本页未运行。审查轴单位、共同归一化分母、同人配对、joint-valid规则、面积退化情况。图片上的95%必须带distribution/covariance contour语义，避免误写mean CI。
+Test_publication_phase_space.py checks geometry and input structure. Review common normalization, paired participants, joint-valid selection and degeneracy. Captions must say covariance/distribution contour rather than mean CI.
 
 
 ## Current organization and verification (2026-11-14)

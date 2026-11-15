@@ -4,27 +4,41 @@
 | **Status** | draft |
 | **Branch** | codex/modularize-research-workflows |
 
-# 稳健基线—迁移散点：位置、方差与绝对误差
-## 状态与源码
-方法草案 draft；`plots/baseline_transfer/robust_comparison.py`，重点extract_clean_series、compute_stage_metrics、compute_shared_limits、draw_paired_scatter_panel。路径是重构前版本，待映射提交。与后来的publication Figure2–4是两套图，编号不能直接混用。
+# Robust baseline–transfer scatterplots: individual estimates and group summaries
 
-## 数据与估计量
-四个实测端点：Both任务力度/角度、Strength任务力度、Angle任务角度。baseline/test从processed_csv读取有限、scored（无status时可用score_complete）且channel_valid=1的值。这里baseline/test不按历史outlier列硬删除；训练标签统计只排除1且要求有限。publication loader则在任何阶段有outlier1时排除，并严格要求status；这项规则差异应由研究者决定主分析，不能静默统一。
+## Purpose and implementation
+Draft explanation of `plots/baseline_transfer/robust_comparison.py`, especially extract_clean_series, compute_stage_metrics, compute_group_summary_table, and draw_paired_scatter_panel. These figures are distinct from publication Figures 2–4; matching figure numbers do not imply matching estimators.
 
-每人每阶段拟合ν=5、df_mean=df_scale=1的t位置—尺度模型，真删失使用尾概率。至少5个观测，失败保留NaN和消息。稳健mean/variance与raw_mean/raw_variance同时导出；MAE直接取有效记录绝对值平均，不是潜在删失模型的E|Y|。
+## What one small point represents
+One small point is **one participant**, not one shot: x is that participant's baseline-stage estimate and y is the corresponding transfer/test-stage estimate for the same task and measurement. Four endpoints are measured: strength and angle in Both-task, strength in Strength-only, and angle in Angle-only. Only complete baseline/test pairs for the displayed endpoint enter the panel. Actual valid counts are used; nominal 10/30 trials are not imposed.
 
-## 排版与坐标
-Signed Mean与Variance拆成两张2×2图，避免4×2狭长页；代码采用约180×170mm学术双栏尺寸。签名值坐标共用x/y范围[-1.14M,1.14M]，M为所有有限坐标的最大绝对值，因此保留极值并以零对称。该算法解决不对称，**并不消除极值压缩**；局部放大辅助观察点群，不能截去极值。
+Baseline/test values must be finite. Where channel_status exists, it must equal scored after lowercasing; otherwise score_complete, when present, must equal 1. Where channel_valid exists it must equal 1. Historical outlier flags do not additionally remove baseline/test observations in this pipeline. Training summaries instead retain finite values excluding outlier=1 without an additional status restriction. This differs from common/publication_data.py, which requires scored and excludes any available outlier=1. Issue #2 tracks this unresolved scientific choice.
 
-非负端点范围从0到最大值加12%余量；方差使用代码定义的显示变换，须以实际轴标签识别，不能把显示log坐标当对原数据先取log拟合。MAE角度点群提供局部放大Inset，主图保留全部范围。均值±SEM十字高于个体散点，SEM代表受试者间摘要不确定性，不是逐球SD。
+The endpoint determines how each coordinate is computed:
+- **Signed mean:** the fitted location μ of a constant Student-t location–scale model, ν=5, df_mean=df_scale=1, fitted separately for each participant and stage. This is not generally the arithmetic average.
+- **Variance:** the same model's distribution variance, σ²ν/(ν−2)=5σ²/3. It is not σ², the variance of a fitted mean, or the ordinary sample variance.
+- **MAE:** the arithmetic mean of absolute valid recorded values. It is neither |μ| nor a Student-t estimate of latent E|Y|.
 
-## 统计与产物
-每个点是一名受试者的阶段摘要，x=baseline、y=test，y=x线表示不变。有符号均值靠近零才表示偏差减小；落到线下只表示数值下降。均值与方差分开评估，不强迫结论一致。
+At least five valid observations are needed for a stage fit; the shared fitter also checks exact observations and identifiability. Failed fits remain unavailable with messages, without a substitute OLS estimate. Proven censoring contributes tail probabilities at the signed boundary; an uncapped prediction is not substituted as an exact measurement. Raw arithmetic mean and sample variance are exported separately from fitted parameters.
 
-图上长统计框移至publication_statistics.csv/md及独立表格。另导出subject_baseline_vs_transfer_metrics.csv、group_summary_statistics.csv、训练标签计数、METHODS.txt等；具体文件名以main的输出定义为准。输出目录baseline_vs_transfer_robust，不修改来源CSV。
+## What the large group point and crosshair represent
+For the n participants with both coordinates available, the large point is (mean(x_i), mean(y_i)). Each participant has equal weight, irrespective of their valid shot count. It is **an arithmetic mean of participant-level estimates**, not a new pooled Student-t fit across all shots. For variance panels it averages participant model variances, not the variance of participant means.
 
-## 验证与限制
-需要核对每人的有效n、fit_success、删失数以及原始/稳健估计差异；本页未运行批处理。强烈方差极值可能仍影响组间SEM，t稳健均值也不保证所有方差估计稳定。该图是描述性阶段比较，不能单凭均值十字交叠作显著性判断。
+The horizontal arm is ±SD(x_i)/√n and the vertical arm is ±SD(y_i)/√n, using sample SD (ddof=1) across participants separately on each axis. Thus these are **marginal ±1 SEM**, not trial SD, 95% confidence intervals, or a joint confidence region. The axes are calculated separately but the observations remain paired; this does not assert statistical independence of baseline and test. Crosshairs require n≥2, use zorder=5, and sit above individual points at zorder=3.
+
+## Paired summaries versus between-group inference
+The companion table calculates each person's d_i=y_i−x_i, its mean/SD/SEM, paired t-test, Wilcoxon signed-rank test (zero_method=wilcox), and Cohen's dz=mean(d)/SD(d). Tests require n≥2 and nondegenerate differences. The paired t-test uses scipy.stats.ttest_rel(test,baseline). These tests ask about **within-group stage change**, not differences in change between training groups. Their p-values are not automatically corrected across all displayed endpoints/groups.
+
+The SEM of a paired change is SD(y−x)/√n; it is not recoverable by simply adding the two crosshair arms. Crosshair overlap is not a hypothesis test. “Significant in one group, nonsignificant in another” does not establish a group difference; Figure 3 or Figure 7 uses direct between-group change comparisons, under a different loader.
+
+For signed means, y<x only means a numerical decrease; improvement means approaching zero. For MAE/variance, smaller values describe lower observed absolute error/model dispersion. The exported percentage below y=x should therefore not be called an improvement rate for signed means.
+
+## Layout and outputs
+Signed means and variances use separate 2×2 figures, approximately 180×170 mm. Signed axes share ±1.14M, where M is the largest absolute coordinate across the relevant task row. Nonnegative axes start at zero and add 12% headroom. Extremes are retained; symmetry does not remove compression.
+
+Variance uses symlog with linthresh=0.01 for strength squared and 0.1 for degree squared, linscale=0.6. This changes display only. Conditional angle insets use the 85th percentile of absolute coordinates times 1.12, while the full panel retains every point. Long statistics are external tables rather than text over the data.
+
+Outputs under results/baseline_vs_transfer_robust include subject_baseline_vs_transfer_metrics.csv, group_summary_statistics.csv, subject_training_outlier_summary.csv, publication_statistics.csv/md, figure files and METHODS.txt. Source CSVs are unchanged. Check fit_success, actual n, censor counts and raw-versus-model summaries before interpreting apparent changes; heavy-tail fitting does not guarantee a stable variance estimate.
 
 
 ## Current organization and verification (2026-11-14)

@@ -4,27 +4,26 @@
 | **Status** | draft |
 | **Branch** | codex/modularize-research-workflows |
 
-# Figure 5：配对 MAE 改变量与 bootstrap 区间
-## 状态与入口
-方法草案 draft；`plots/supplementary/batch.py` 的paired_metrics、bootstrap_mean、draw_estimation。重构前路径待映射。来源/分组选用publication loader规则，未改变原CSV。
+# Figure 5: paired MAE changes and bootstrap intervals
+## Implementation and analysis unit
+Draft account of plots/supplementary/paired_effects.py and shared statistics.py, orchestrated by batch.py. Source selection follows common/publication_data.py. Four endpoints are Both strength/angle, Strength strength and Angle angle.
 
-## 计算单位
-四端点为Both力度/角度、Strength力度、Angle角度。每个受试者分别计算有效baseline/test的MAE，先作Δ_i=post_i−pre_i，再在组内等权取均值。两阶段至少各1个有效分数；缺失配对保留缺失状态，不补零。每人球数不同不会令球数多者权重更高。
+For each participant, calculate baseline/test observed MAE, then Δ_i=post_i−pre_i. Average participant differences with equal weights. Each stage needs at least one valid observation; missing pairs remain unavailable, not zero. More trials do not give a participant more group weight.
 
-## 区间算法
-对个人差值向量作BCa非参数bootstrap，默认9999次，随机种子20261108。重抽样单位是受试者差值，已经包含pre/post配对；scipy.bootstrap中的paired=False不代表拆散原始配对，因为输入已经是每人一个Δ。
+## Bootstrap
+BCa nonparametric bootstrap resamples participant differences, default9999 draws and seed20261108. Since the input already contains paired changes, scipy.bootstrap(paired=False) does not break pre/post pairing.
 
-n<3时返回insufficient_n，估计/区间均为NaN；常数样本返回零宽constant_sample区间；BCa非有限时用同次bootstrap分布的2.5%/97.5%分位数并记录percentile_fallback，不隐瞒退化。不能把fallback都称为BCa。
+For n<3, estimate and interval are NaN with method=insufficient_n. Constant samples produce a zero-width constant_sample interval. Nonfinite BCa endpoints fall back to the2.5/97.5 percentiles of that bootstrap distribution with method=percentile_fallback. Reports must retain these distinctions.
 
-## 图形语义
-2×2、12×8英寸。小空心点为每人变化，抖动只改变显示位置（固定seed42），菱形为组平均变化，线为95%区间，0表示无变化。同一量纲行共享范围；负值表示较小MAE。组颜色沿用Both深蓝、Strength朱红、Angle青绿。
+## Graphic and interpretation
+2×2 panels,12×8 inches. Small open points are individual changes; jitter uses seed42 and changes position only. Diamonds are mean changes, lines95% intervals, and zero is no change. Same-unit rows share limits. Colors follow the three groups. Negative means smaller MAE.
 
-这些是探索性逐项95%区间，没有Tukey或全家族校正；不是Figure3星号的可互换结果。组内区间跨不跨0，不回答两组效果是否不同，应看Figure7直接差值。
+These are exploratory pointwise intervals without Tukey or familywise adjustment. A within-group interval does not establish a between-group difference; use Figure7's direct contrasts.
 
-## 输出、运行与核验
-统一命令python -m plots.supplementary.batch --root D:\experiment\data\participants --resamples 9999 --seed 20261108。输出figure5_paired_effects.png/pdf/_caption.txt、participant_paired_metrics.csv、paired_effect_statistics.csv、run_manifest.json、source_hashes.json、README_RESULTS.md。路径在重构后替换；脚本拒绝在受试者目录写输出。
+## Outputs and validation
+Run python plot_supplementary_analyses.py --root D:\experiment --resamples 9999 --seed 20261108. Outputs include figure5_paired_effects.png/pdf/_caption.txt, participant_paired_metrics.csv, paired_effect_statistics.csv, run_manifest.json, source_hashes.json and README_RESULTS.md. Output inside participant folders is rejected.
 
-test_supplementary_analyses.py与verify_supplementary_analyses.py提供公式/来源/产物检查；本页未运行。需要核对配对唯一性、n、标签排除与置信区间method。观测截顶值保留，因此这是实际记录分数的改变量，不能称删失校正后的潜在改善。
+Tests and independent verification under tests/ check pairing, formulas, counts, method labels and protected hashes. Recorded capped scores remain capped; the estimate is an observed-score change, not a latent censoring-adjusted benefit.
 
 
 ## Current organization and verification (2026-11-14)

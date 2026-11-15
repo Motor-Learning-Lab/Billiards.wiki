@@ -4,32 +4,30 @@
 | **Status** | draft |
 | **Branch** | codex/modularize-research-workflows |
 
-# Figure 2：组水平标准化学习动力学
-## 状态与来源
-方法草案 draft；`plots/publication/dynamics.py` 的select_values、load_data、participant_indices、fit_decay、draw_learning。代码路径待目录迁移映射；尚未确认研究者理解。
+# Figure 2: group-level normalized learning dynamics
+## Data and implementation
+Draft account of common/publication_data.py and plots/publication/dynamics.py: select_values, load_data, participant_indices, fit_decay and draw_learning. group_assignments.json selects IDs01–30, checks ten people per group and training filename/group agreement. Baseline/test come from processed_csv; training comes from labeled_csv and requires the relevant outlier column.
 
-## 输入与严格选择
-group_assignments.json只选01–30，检查三组各10人及训练文件模式一致。baseline/test来自processed_csv，training来自labeled_csv；训练要求对应outlier列。有限值且通道status去空格/小写后等于scored；任何已有outlier列数值1均排除。每种来源必须唯一，缺文件/重复文件不静默取第一个。
+Values must be finite and channel_status, stripped and lowercased, must equal scored; any available numeric outlier=1 is excluded. Sources must be unique. Missing/duplicate files do not silently select an arbitrary recording.
 
-训练以原始shot 1–10、11–20…131–140划14块。shot必须唯一整数且在1–140；缺球与废球留洞，不重编号。每块MAE需至少1个有效值，样本SD需至少2个。
+Training blocks use original shots1–10,11–20,…,131–140. Shots must be unique integers in1–140. Gaps remain gaps. MAE needs at least one valid trial; sample SD requires two.
 
-## 可比性与计算
-对受试者i、通道c，使用同任务baseline的RMS：r_ic=√mean(y_baseline²)。分别计算训练块MAE/r_ic及样本SD/r_ic，分母必须为正。Both组取两分量标准化指标等权平均，任一分量缺失则该指标缺失；其余组使用训练通道。避免将度数和力度原单位直接加总。
+## Normalization and group aggregation
+For each participant/channel, r_ic=√mean(baseline_y²) from the matched training task. Divide each block's MAE and sample SD by this positive baseline RMS. Both participants average the two normalized component statistics equally; if either is missing, the composite is missing. Single-modality groups use their trained channel. Degrees and strength units are never directly pooled.
 
-每块先得到个人指标，再计算组均值与受试者间SEM=s/√n；参与人数随块导出，不按有效球多寡给人加权。阴影Mean±SEM，不是trial SD或95%CI。
+Group means and SEM=s/√n are calculated from participant block summaries, with actual n exported. Participants receive equal weight, not weight proportional to trial count. Shading is between-participant ±SEM, not trial SD or95%CI.
 
-## 指数拟合
-非线性最小二乘拟合组块均值 y=A exp(−t/τ)+C，t是block。约束A≥0、0.05≤τ≤200、C≥0，至少5个有限块。只显示可辨识拟合：A>0.05×平均值、0.5≤τ≤实际块跨度、协方差标准误有限、SE(τ)<2τ、R²>0。其余标decay not identifiable，不把优化器边界当学习速度。14块不足以稳妥支持双指数，因此只用单指数。
+## Exponential model
+Nonlinear least squares fits group means to y=A exp(−block/τ)+C, with A≥0,0.05≤τ≤200,C≥0 and at least five finite blocks. A fit is displayed only if A>0.05×mean(y),0.5≤τ≤observed block span, covariance SEs are finite, SE(τ)<2τ and R²>0. Otherwise it is labeled decay not identifiable. Fourteen blocks do not robustly support a double-exponential model.
 
-**这张图使用10球经验摘要和指数拟合，未用Student-t似然或删失模型。** 与单受试者t样条是不同目标。平滑虚线不替代原折线；记录截顶值仍按观测分数统计。
+**This figure uses ten-shot empirical summaries and exponential least squares, not Student-t likelihood, latent censoring correction or trial-level spline fits.** Recorded caps remain recorded scores. The dashed fitted curve does not replace the observed block line.
 
-## 输出与解释
-12×5英寸，1×2面板，PNG300DPI/PDF；figure2_learning_dynamics及participant_block_indices、group_blocks、decay_fits CSV，另外输出training_channel_blocks、selection_audit、source_hashes、METHODS.md。Both深蓝、Strength朱红、Angle青绿。
+## Outputs and interpretation
+1×2 panels,12×5 inches, PNG300DPI/PDF; figure2_learning_dynamics, participant_block_indices, group_blocks and decay_fits, plus channel blocks, selection audit, source hashes and METHODS.md. Both is #0072B2, Strength #D55E00, Angle #009E73.
 
-这是不同训练模式的“标准化训练任务指标”，不是同端点疗效的直接组间比较。块序列相关，curve_fit协方差SE仅数值诊断，不是有效总体学习率CI。SD降低可能受截顶、有效样本构成和随机波动影响，不能声称内部运动噪声被消除。
+This is a normalized trained-task index across different modalities, not a same-endpoint group efficacy comparison. Correlated blocks make curve_fit covariance SEs numerical diagnostics rather than valid population learning-rate CIs. Lower observed SD alone does not prove internal motor-noise elimination.
 
-## 运行与验证
-当前命令：python -m plots.publication.dynamics --root D:\experiment\data\participants（新路径待替换）。测试入口test_publication_figures.py；源哈希前后比较保护CSV。本页核对了实现，未重跑图。
+Run the compatibility entry python plot_publication_figures.py --root D:\experiment. Tests are under tests/; source hashes are checked before/after.
 
 
 ## Current organization and verification (2026-11-14)

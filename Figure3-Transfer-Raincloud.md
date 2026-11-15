@@ -4,27 +4,24 @@
 | **Status** | draft |
 | **Branch** | codex/modularize-research-workflows |
 
-# Figure 3：迁移特异性 MAE 差值雨云图
-## 状态与源码
-方法草案 draft；`plots/publication/raincloud.py`，由plot_publication_figures调用。核心participant_deltas、_panel_statistics、draw_raincloud。当前路径待迁移映射；研究者尚未确认。
+# Figure 3: transfer-specific MAE-change rainclouds
+## Input and pairing
+Draft account of plots/publication/raincloud.py, called by the publication entry. participant_deltas, _panel_statistics and draw_raincloud consume the strict loader's stage table. Each participant's ΔMAE=MAE_test−MAE_baseline; negative means smaller recorded absolute error. Pairing is within participant/task/channel, with actual available pairs. Duplicate stages or group conflicts are rejected rather than averaged.
 
-## 分析单位与输入
-输入publication loader的stage_table：participant、group、stage、task、channel、mae等字段。使用严格有限/scored/outlier!=1选择后的baseline/test摘要。按同一受试者配对，ΔMAE=MAE_test−MAE_baseline；负值意味着观测绝对误差减小。不同人数/缺失端点只按实际配对纳入；重复阶段或组别冲突不能静默聚合。
+## Six panels, four measured endpoints
+The15×9-inch2×3 layout uses strength/angle rows and Both/Strength/Angle task columns. Strength in Angle-only and angle in Strength-only are not measured; their panels contain no synthetic zero points or tests. Half KDE violins describe shape, boxes show median/IQR, and jittered dots each represent one participant. The zero line means unchanged MAE. KDE is visual smoothing, not a Student-t model; approximately ten observations do not establish multimodality.
 
-## 六格中只有四格可测
-2×3、15×9英寸：行是力度/角度，列是Both/Strength/Angle任务。Angle-only未测力度，Strength-only未测角度，两格明确Not measured，不填0、不作检验。每格三组，半核密度小提琴展示分布形状，箱体为中位数/IQR，散点是一人一个差值；水平0是不变。KDE只是可视化平滑，不是Student-t拟合，n约10时形状不宜作多峰推断。
+## Tests and multiplicity
+One-way independent-group ANOVA compares the three groups' participant change scores, df_between=2 and df_within=N−3. It does not treat pre/post trials as independent samples. Median-centered Levene diagnostics are exported. **The implementation does not automatically switch to Welch/Games–Howell when Levene is significant.**
 
-## 统计检验
-对同一端点的三组个人差值做独立组单因素ANOVA，H0是三个组的平均变化相等；不是比较每组pre/post独立样本。df_between=2，df_within=N−3。Levene中位数版本检验方差齐性，导出诊断；**代码不会因Levene显著自动切换Welch或Games–Howell。**
+Omnibus p-values receive Holm adjustment across the four measured endpoints. statsmodels.pairwise_tukeyhsd supplies three pairwise comparisons within each panel. Stars use Tukey p<.05/.01/.001, otherwise n.s. Tukey adjustment is within panel, not across all panels. Exported Tukey mean_difference is group2−group1, which must not be confused with Figure7's explicitly ordered A−B.
 
-四个可测端点的omnibus p进行Holm校正；Tukey HSD使用statsmodels.pairwise_tukeyhsd，对每格三组两两比较调整。图星号是对应Tukey p：<.05、<.01、<.001，其余n.s.。Tukey只控制格内三比较，不等于跨四端点的全家族校正。导出的Tukey mean_difference方向为group2−group1，不能与自定义A−B混淆。
+Fewer than two participants in any group, no pairs or zero total within-group variation produces unavailable with a reason, not fabricated p=1.
 
-每组少于2人、无配对数据、总组内变异为0时标unavailable，记录原因；不输出伪造的p=1。
+## Outputs and checks
+figure3_delta_mae_raincloud.png/pdf, figure3_participant_deltas.csv, figure3_statistics.csv and figure3_caption.txt. PNG300DPI, Okabe–Ito colors. Use the unified publication command. Tests: migrated test_publication_raincloud.py.
 
-## 输出与验收
-figure3_delta_mae_raincloud.png/pdf、figure3_participant_deltas.csv、figure3_statistics.csv、figure3_caption.txt，300DPI，Okabe–Ito颜色。运行统一publication入口，无需单独重读CSV。测试test_plots/publication/raincloud.py；本页未运行。检查个体散点数与n一致、两空格不出现零点、配对差符号正确、多重比较范围写清。
-
-小样本ANOVA假定仍需审查；显著与否不是估计大小，建议结合Figure5/7的效应与区间。观察MAE包含截顶，不是潜在真实误差均值。
+Verify point counts, empty unmeasured cells, pairing, direction and adjustment scope. Small-sample distribution/equal-variance assumptions remain important. Effect sizes and uncertainty in Figures5/7 complement tests; observed MAE with caps is not latent uncensored mean error.
 
 
 ## Current organization and verification (2026-11-14)

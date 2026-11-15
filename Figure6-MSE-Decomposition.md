@@ -4,28 +4,24 @@
 | **Status** | draft |
 | **Branch** | codex/modularize-research-workflows |
 
-# Figure 6：观测 MSE 的偏差平方与方差分解
-## 状态与来源
-方法草案 draft；`plots/supplementary/batch.py` 的paired_metrics、summarize、draw_decomposition。重构前路径待映射，基于publication严格选择的baseline/test，研究者理解待确认。
+# Figure 6: observed MSE decomposition
+## Purpose and implementation
+Draft account of plots/supplementary/decomposition.py and shared statistics.py, using strict publication baseline/test selection. This figure separates systematic signed bias and dispersion in squared error. It does not decompose MAE or directly identify neural motor noise.
 
-## 要回答的问题
-绝对误差变小可能同时涉及系统偏差与试次离散程度。这张图用平方误差的精确代数分解描述两者贡献，不能把它与MAE相加，也不能把它自动命名为神经噪声分解。
+## Exact identity
+For n valid signed errors in one participant/stage:
+MSE=(1/n)Σy_i²=mean(y)²+(1/n)Σ(y_i−mean(y))².
+The stored sample SD s uses ddof=1, so variance=s²(n−1)/n and bias_squared=mean(y)². Their sum is mse. Stage differences are post−pre, hence ΔMSE=Δbias_squared+Δvariance. Each stage must have n≥2.
 
-## 精确公式
-对每位、每阶段的n个有效带符号误差：
-MSE=(1/n)Σy_i²=ȳ²+(1/n)Σ(y_i−ȳ)²。
-源码保存样本SD s（ddof=1），因此variance=s²(n−1)/n，bias_squared=ȳ²，两者和为mse。阶段差均为post−pre，故ΔMSE=Δbias_squared+Δvariance。任一阶段n<2，不参加该分解。
+Calculate individual differences first and then average equally across participants. Pooling all trials would mix between-person bias into the decomposition. Component bars sum to the total-MSE diamond. The total interval bootstraps individual ΔMSE directly; it is not the sum of separate interval endpoints.
 
-组内先计算个人差值，再等权平均；不能先把30人的所有击球合并后分解，否则混入参与者间偏差。绘图两组成分条和总MSE菱形遵守加和关系，MSE菱形区间来自个人ΔMSE的bootstrap，不是相加两个CI端点。
+## Finite-sample sensitivity
+Also export corrected_bias_squared=mean(y)²−s²/n and sample_variance=s². These again sum to observed MSE. The correction's interpretation assumes iid observations. Corrected squared bias may be negative and is not truncated; this is a finite-sample estimator, not a claim that a physical squared quantity is negative. Different baseline/post n motivates reporting this sensitivity.
 
-## 有限样本敏感性
-同时导出corrected_bias_squared=ȳ²−s²/n和sample_variance=s²，仍精确相加为观测MSE。这种偏差校正依赖iid解释，corrected_bias_squared可能负值，程序保留它，不截为0。它只是对有限样本均值估计噪声的敏感性分解，不代表真实偏差平方可以为负。baseline/test有效n不同，正是需要报告该敏感性的原因。
+## Outputs and limitations
+Four endpoints in2×2 panels, strength-unit squared anddeg² separated, panel-dependent ranges explicitly indicated. Outputs: figure6_error_decomposition.png/pdf/_caption.txt, component_statistics.csv and shared participant_paired_metrics.csv. Bootstrap defaults and recorded fallback methods match Figure5.
 
-## 显示和产物
-四实测端点2×2；力度单位平方与deg²分开，各面板按实际范围绘制并明示范围不同。输出figure6_error_decomposition.png/pdf/_caption.txt、component_statistics.csv以及共享participant_paired_metrics.csv。bootstrap与Figure5同为9999次/固定seed/BCa及记录的退化处理。
-
-## 限制与验证
-记录截顶会压缩观测方差，序列相关会影响有限n校正；未拟合Student-t潜在方差。没有为得到“噪声减小”再剔除极值。核验应从原始有效试次直接算mean(y²)，检查两种分解逐人逐阶段等式和组差之和。verify_supplementary_analyses.py执行此类独立检查；本页未运行。测试入口test_supplementary_analyses.py。
+Capping compresses observed variance; serial dependence affects the finite-n correction. This is not Student-t latent variance. No extra deletion is performed to obtain a noise-reduction conclusion. Independent verification recomputes mean(y²) from raw eligible trials and checks both identities per person/stage and group differences; migrated test_supplementary_analyses.py provides regression tests.
 
 
 ## Current organization and verification (2026-11-14)

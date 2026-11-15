@@ -4,27 +4,23 @@
 | **Status** | draft |
 | **Branch** | codex/modularize-research-workflows |
 
-# 历史异常值标记：样条回归的外部学生化残差
-## 状态与来源
-方法草案 draft；代码 `processing/outlier_labeling/batch.py`，重构前路径待映射。尚未代表研究者确认。2026-11-14 读取实现；本次未重新生成标记。
-## 输入与选择
-自动发现各受试者 processed_csv 中训练文件，识别三种训练模式。每个分量独立判断：有限值、scored 状态，以及存在时的 score_complete、channel_valid 条件；历史 needs-review 字段不再用来排除人工已复核的数据。源 CSV 只读，原始行与字段不删除。
+# Historical outlier labeling: externally studentized spline residuals
+## Implementation and input
+Draft account of processing/outlier_labeling/batch.py. It discovers training CSVs in processed_csv and identifies three training modes. Each channel is assessed independently using finite values and, when present, scored status, score_complete and channel_valid. Historical review flags are no longer an additional exclusion. Input rows and fields are preserved.
 
-## 算法
-至少15个合格观测才拟合。以 shot 为自变量，三次 B 样条（初始自由度6，小样本时限制维数）进行普通最小二乘回归。计算外部学生化残差，即用删除该观测后的残差方差标准化该观测残差，再使用相应 t 尾概率作双侧检验。对同一分量合格观测的 p 值做 Bonferroni 校正，校正 p<0.05 标记1。
+## Algorithm
+A fit requires at least 15 eligible observations. Ordinary least squares fits a cubic B-spline in shot number, starting at six basis degrees of freedom and restricting the dimension for smaller samples. Externally studentized residuals standardize each observation using residual variance estimated without that observation. Two-sided t-tail probabilities receive Bonferroni correction within the eligible channel observations; adjusted p<0.05 flags an outlier.
 
-**这是OLS回归后的 t 残差检验，不是 Student-t 观测似然。** 蓝色趋势线也不等于新的稳健位置—尺度模型。不能因图例出现 spline/t 就认为采用了导师要求的厚尾似然。
+**This is an OLS residual test, not a Student-t observation likelihood.** Its blue spline is not the later robust location–scale curve. The distinction matters for interpreting the supervisor's request for heavy-tailed likelihoods.
 
-## 标记语义
-strength_outlier 与 angle_outlier 紧邻对应 value 列插入，只写整数0或1。1表示检测标记；0表示未标记，包含未检验/样本不足/检验未定义的行，并不等于数据通过全部质量检查。两通道分别标记，不能因一通道1就删除另一通道有效值。历史 needs-review 第三类被取消，不再产生空白或字符串 nan 标记。
+## Label semantics
+strength_outlier and angle_outlier appear immediately after their corresponding value columns and contain integers 0 or 1 only. One means flagged; zero means not flagged, including untested rows, insufficient samples and undefined tests. Zero is not a guarantee that all quality checks passed. The channels are independent; one invalid channel does not erase the other channel's valid score. There is no needs-review third class or blank/nan label.
 
-## 输出与风险
-输出到 outlier_results/labeled_csv/*_outlier_labeled.csv；报告在 reports，诊断图在 plots，日志单独保存。源数据哈希用于确认输入未改变。标签CSV保留源表行数和字符串内容，编码 utf-8-sig。
+## Outputs and safeguards
+Outputs are outlier_results/labeled_csv/*_outlier_labeled.csv, reports/, plots/ and logs. UTF-8 BOM and all original rows are retained; source hashes check that input files were not changed. The current labels were subsequently reviewed and are authoritative training exclusions. Rerunning the old detector may overwrite those decisions, so this page documents provenance rather than recommending regeneration. The later robust model does not redefine manual waste trials or delete more points to strengthen an effect.
 
-当前这些标签已经过人工处理，并作为训练排除依据。重新运行旧检测器可能覆盖人工标签，因此此页提供可追溯解释，不推荐自动重跑。新稳健模型不会重新定义人工废球，也不会为了使效应显著而增加剔除。
-
-## 验证入口
-`tools/outlier_batch/test_outlier_batch.py` 覆盖输出与资格选择；本页未运行测试。需要区分代码验证、当前输入哈希验证、研究者接受检测策略三个状态。该策略假设残差模型合理，序列相关、异方差和边界截顶均可能影响外部学生化检验的校准；因此后来的位置—尺度模型另设独立模块。
+## Verification and limitations
+The migrated test_outlier_batch.py checks eligibility and output behavior; distinguish execution evidence from researcher acceptance. Serial dependence, heteroscedasticity and censoring can affect calibration of externally studentized tests. These concerns motivated a separate location–scale model rather than renaming the original procedure.
 
 
 ## Current organization and verification (2026-11-14)

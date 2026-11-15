@@ -4,28 +4,24 @@
 | **Status** | draft |
 | **Branch** | codex/modularize-research-workflows |
 
-# Figure 7：直接组间迁移差异
-## 状态与代码
-方法草案 draft；`plots/supplementary/batch.py` 的summarize、bootstrap_mean(other=...)、draw_contrasts。重构前路径待映射；研究者未确认科学接受。
+# Figure 7: direct between-group transfer contrasts
+## Purpose and implementation
+Draft account of plots/supplementary/group_contrasts.py and shared statistics.py:summarize/bootstrap_mean(other=...). A significant change in one group and nonsignificant change in another is not itself evidence of a group difference. This plot estimates that difference directly.
 
-## 为什么另画这张图
-“Both组有改善而Angle组不显著”不能推出两组差异。这张图直接计算两组平均个人变化之差，并给出同一个差值的区间。
+## Direction
+For each of four endpoints, use participant ΔMAE=post−baseline and compare Both−Strength, Both−Angle and Strength−Angle:
+θ_AB=mean(Δ_A)−mean(Δ_B).
+Negative means A's observed change is more favorable relative to B. Inspect both group changes: “both worsened, A less” must not be called A's absolute improvement. Figure3's Tukey group2−group1 convention can differ; always read labels.
 
-## 端点与方向
-继承Figure5的个人ΔMAE=post−baseline。四个实测端点分别比较Both−Strength、Both−Angle、Strength−Angle：
-θ_AB=mean(Δ_A)−mean(Δ_B)。
-θ<0说明A的观测MAE变化更负；通常可描述为A更有利，但需同时看两组原始Δ，避免把“两组都变差但A较少变差”写成A改善。方向与Figure3 Tukey输出group2−group1未必相同，比较CSV时必须核对标签。
+## Inference
+Resample participant changes independently within each group, keeping each person's pre/post pairing embedded in their change score. Different groups are not paired participants. Defaults are9999 draws, seed20261108 and BCa. Constant intervals, n<3 and percentile fallback behavior match Figure5, with method and both sample counts exported.
 
-## 推断
-在每个组内独立重抽样受试者差值，保持组内pre/post配对，计算bootstrap组均值差；默认9999次、seed20261108。组间不是同一个受试者，不能强行pair两组。BCa、常数区间、n<3与percentile fallback规则同Figure5，并输出method与双方n。
+Intervals are pointwise95%, not adjusted across4×3 comparisons and not Tukey intervals. Bootstrap does not resolve confounding or baseline measurement error.
 
-95%区间逐项计算，未对4端点×3比较整体校正，也不是Tukey校正区间；不能给这张图附“经多重比较控制”的结论。随机分组之外的混杂和baseline测量误差也不由bootstrap解决。
+## Display, outputs and validation
+Four2×2 endpoints, horizontal axis showing the between-group change difference and a zero reference. Neutral black point/interval marks prevent confusion with a single group mean; same-unit rows share limits. Outputs: figure7_group_contrasts.png/pdf/_caption.txt and group_contrast_statistics.csv, with shared hashes/run manifest.
 
-## 图形和输出
-四端点2×2，横坐标为组间变化差，0线为无组间差异，黑色点线避免把某一比较误认成单组均值。各行同量纲范围一致。输出figure7_group_contrasts.png/pdf/_caption.txt与group_contrast_statistics.csv，所有图共用source_hashes.json及run_manifest.json。
-
-## 运行与验证
-统一运行plots/supplementary/batch.py，勿单独手填统计数。test_supplementary_analyses.py检查contrast方向和配对计算；verify_supplementary_analyses.py复核源摘要及产物。本文未执行测试，不替代本次重构验证记录。需要核对contrast标签、实际n和CI方法；解释时结合Figure3的假设检验以及Figure5组内变化，避免只选择显著结果。
+Run the supplementary batch rather than manually entering statistics. Migrated tests check contrast direction and pairing; independent verification checks source summaries and outputs. Interpret together with Figure3's tests and Figure5's within-group changes, not by selecting only favorable intervals.
 
 
 ## Current organization and verification (2026-11-14)
