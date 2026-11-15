@@ -84,10 +84,17 @@ PNG files use 300 DPI; PDF files retain vector graphics. Variance scatter axes u
 ## Reviewable implementation and current evidence
 This draft describes unmerged [PR #8](https://github.com/ayyyeeeee/Billiards/pull/8), stacked on PR #6. Researcher understanding and primary-analysis acceptance remain pending.
 
-- [Read-only data loader](https://github.com/ayyyeeeee/Billiards/blob/580bd56f9c5bb64238f58dc52c57dc2e12ab4b54/common/group_inference_data.py)
-- [Estimator and direct-effect analysis](https://github.com/ayyyeeeee/Billiards/blob/580bd56f9c5bb64238f58dc52c57dc2e12ab4b54/analysis/group_estimators/sensitivity.py)
-- [Hierarchical model](https://github.com/ayyyeeeee/Billiards/blob/580bd56f9c5bb64238f58dc52c57dc2e12ab4b54/analysis/hierarchical/model.py)
-- [Posterior export and provenance](https://github.com/ayyyeeeee/Billiards/blob/580bd56f9c5bb64238f58dc52c57dc2e12ab4b54/analysis/hierarchical/artifacts.py)
-- [Reproducible CLI](https://github.com/ayyyeeeee/Billiards/blob/580bd56f9c5bb64238f58dc52c57dc2e12ab4b54/plots/group_inference/run.py)
+- [Read-only data loader](https://github.com/ayyyeeeee/Billiards/blob/bd1ef8c82b2fdd3acba5c3acc5a16548acbd5be2/common/group_inference_data.py)
+- [Estimator and direct-effect analysis](https://github.com/ayyyeeeee/Billiards/blob/bd1ef8c82b2fdd3acba5c3acc5a16548acbd5be2/analysis/group_estimators/sensitivity.py)
+- [Hierarchical model](https://github.com/ayyyeeeee/Billiards/blob/bd1ef8c82b2fdd3acba5c3acc5a16548acbd5be2/analysis/hierarchical/model.py)
+- [Posterior export and provenance](https://github.com/ayyyeeeee/Billiards/blob/bd1ef8c82b2fdd3acba5c3acc5a16548acbd5be2/analysis/hierarchical/artifacts.py)
+- [Reproducible CLI](https://github.com/ayyyeeeee/Billiards/blob/bd1ef8c82b2fdd3acba5c3acc5a16548acbd5be2/plots/group_inference/run.py)
 
-At this checkpoint, both strength endpoints pass computational diagnostics with zero divergences; their predictive tail discrepancies remain documented. The angle-endpoint runs are still in progress. This is not a completed four-endpoint scientific conclusion.
+All four endpoints now pass computational diagnostics with zero divergences. Predictive tail discrepancies remain, especially for angle-only responses. Consult the results summary; scientific acceptance is pending.
+
+
+## Final four-endpoint result and display update
+All four final endpoint runs pass sampling checks with zero divergences. Predictive discrepancies remain, especially for angle-only responses; see the versioned results/group_inference/README_RESULTS.md for the complete table and effect caveats. This is a candidate analysis, not accepted primary evidence. Focused figures now separate metrics and estimators in 2 x 2 layouts, with full-range insets whenever the main participant cloud is magnified. No measurements or computed estimates are moved. Posterior variance panels use positive log axes over all credible interval endpoints; sensitivity variance panels retain symmetric-log axes.
+
+
+[Final results and predictive limitations](https://github.com/ayyyeeeee/Billiards/blob/bd1ef8c82b2fdd3acba5c3acc5a16548acbd5be2/results/group_inference/README_RESULTS.md). [Focused figure code](https://github.com/ayyyeeeee/Billiards/blob/bd1ef8c82b2fdd3acba5c3acc5a16548acbd5be2/plots/group_inference/focused_figures.py). Four endpoints are complete; this page remains a researcher-review draft.
