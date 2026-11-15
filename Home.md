@@ -25,3 +25,5 @@ Explanations are drafts, not researcher-confirmed understanding. The code and ex
 - [[Method-Student-t-Censoring]]
 
 Public publication was explicitly authorized on 2026-11-14. These pages describe the refactor branch, not merged main.
+
+- [[Method-Group-Estimators-and-Hierarchical-Inference]]

@@ -20,3 +20,5 @@
 Data: data/participants. Processing: processing/. Student-t: analysis/robust. Figures: plots/. Results: results/. Tests: tests/. Root legacy names are compatibility launchers. Figure5/6/7 implementations are separately in plots/supplementary/paired_effects.py, decomposition.py, group_contrasts.py; shared statistics in statistics.py.
 
 Scope: [#5](https://github.com/ayyyeeeee/Billiards/issues/5). Scientific decisions: [#2](https://github.com/ayyyeeeee/Billiards/issues/2). No automatic merge or understood status.
+
+- [[Method-Group-Estimators-and-Hierarchical-Inference]]

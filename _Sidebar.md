@@ -17,3 +17,5 @@
 - [[Method-Historical-Outlier-Detection]]
 - [[Method-Signed-Preprocessing]]
 - [[Method-Student-t-Censoring]]
+
+- [[Method-Group-Estimators-and-Hierarchical-Inference]]

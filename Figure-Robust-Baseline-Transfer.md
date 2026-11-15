@@ -72,3 +72,6 @@ This draft explains [PR #6](https://github.com/ayyyeeeee/Billiards/pull/6), code
 - [`plot_by_task_3x4_grid(wide_df: pd.DataFrame, out_prefix: Path, show_subject_ids: bool=False)`](https://github.com/ayyyeeeee/Billiards/blob/952ad2831097863cb83951b5bfcb8cf5fdc04d0e/plots/baseline_transfer/robust_comparison.py#L822)
 - [`write_publication_tables(summary, out_dir)`](https://github.com/ayyyeeeee/Billiards/blob/952ad2831097863cb83951b5bfcb8cf5fdc04d0e/plots/baseline_transfer/robust_comparison.py#L889)
 - [`main()`](https://github.com/ayyyeeeee/Billiards/blob/952ad2831097863cb83951b5bfcb8cf5fdc04d0e/plots/baseline_transfer/robust_comparison.py#L936)
+
+## Additional group estimators and inference
+The new [[Method-Group-Estimators-and-Hierarchical-Inference]] analysis compares mean, median and trimmed-mean group points and adds a trial-level Bayesian hierarchy with direct group-change contrasts. It is a separate candidate analysis under Issue #7. It does not retroactively turn the existing arithmetic group points or marginal SEM crosshairs into Bayesian estimates.
