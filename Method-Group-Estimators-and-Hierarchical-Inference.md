@@ -6,9 +6,10 @@
 
 # Group points, estimator sensitivity and hierarchical inference
 
-## What the existing scatterplot represents
+## Participant summaries used in the baseline and post-test scatterplots
 The robust baseline-transfer plot is a two-stage analysis. A small point is one participant, with baseline on x and immediate post-test on y. For signed-location panels, each coordinate is the fitted constant Student-t location, with nu=5 and documented censoring. For variance panels it is the fitted scale squared times 5/3. For MAE it is the arithmetic mean absolute recorded error, not the latent expected absolute error. These three estimands must not be interchanged.
-A large point is the unweighted arithmetic mean of the available paired participant coordinates within a training group. Horizontal/vertical crosshairs are separate sample SD/sqrt(n) SEMs across participant summaries. They are not trial SD, a joint 95% region, or uncertainty propagated from individual t fits. Pairing is retained for changes; the marginal crosshairs do not imply stage independence. Existing paired t/Wilcoxon tests address within-group change, not between-group differences. Separate publication/supplementary analyses already contain observed-MAE ANOVA/Tukey and participant bootstrap contrasts; they do not constitute hierarchical inference.
+
+The updated signed-mean, variance and MAE scatterplots use the fitted location of a bivariate Student-t distribution with five degrees of freedom as each training group's large symbol. The model uses complete baseline/post-test pairs, estimates their full scatter matrix and gives each participant one joint weight for the two stages. The large symbols show the centers alone. Previously these three figures displayed arithmetic means and marginal SEM crosshairs. The sensitivity and Bayesian results below retain the estimators defined for those analyses. See [[Figure-Robust-Baseline-Transfer]] for the three updated figures and interpretation of their points.
 
 ## New estimator sensitivity
 `analysis/group_estimators/sensitivity.py` compares arithmetic mean, median and 20%-trimmed mean of the SAME participant stage estimates. Each group has ten participants. Baseline/post rows are resampled together, independently across groups, using9999percentile bootstrap replicates (seed20261114). Pointwise95% intervals concern the selected estimator. They are not posterior intervals and are not multiplicity adjusted.

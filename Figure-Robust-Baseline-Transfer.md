@@ -2,34 +2,40 @@
 |---|---|
 | **Kind** | concept |
 | **Status** | draft |
-| **Branch** | codex/modularize-research-workflows |
+| **Branch** | codex/bivariate-t-scatter-centers |
 
-# Robust baseline–transfer scatterplots: individual estimates and group summaries
+# Baseline and post-test scatterplots with bivariate Student-t population points
 
 ## Purpose and implementation
-Draft explanation of `plots/baseline_transfer/robust_comparison.py`, especially extract_clean_series, compute_stage_metrics, compute_group_summary_table, and draw_paired_scatter_panel. These figures are distinct from publication Figures 2–4; matching figure numbers do not imply matching estimators.
+Three figures show how participant summaries change from baseline (x) to immediate post-test (y). Each panel has one symbol per participant and a larger symbol for each training group's fitted population center. A circle denotes Both training, a square Strength training, and a triangle Angle training. Panel A measures strength in the Both task, B strength in the Strength-only task, C angle in the Both task, and D angle in the Angle-only task.
 
 ## What one small point represents
-One small point is **one participant**, not one shot: x is that participant's baseline-stage estimate and y is the corresponding transfer/test-stage estimate for the same task and measurement. Four endpoints are measured: strength and angle in Both-task, strength in Strength-only, and angle in Angle-only. Only complete baseline/test pairs for the displayed endpoint enter the panel. Actual valid counts are used; nominal 10/30 trials are not imposed.
+One small point shows **one participant's paired stage estimates** for the same task and channel. Each stage estimate uses the available valid shots. A participant contributes to a panel when both coordinates are finite.
 
 Baseline/test values must be finite. Where channel_status exists, it must equal scored after lowercasing; otherwise score_complete, when present, must equal 1. Where channel_valid exists it must equal 1. Historical outlier flags do not additionally remove baseline/test observations in this pipeline. Training summaries instead retain finite values excluding outlier=1 without an additional status restriction. This differs from common/publication_data.py, which requires scored and excludes any available outlier=1. Issue #2 tracks this unresolved scientific choice.
 
-The endpoint determines how each coordinate is computed:
-- **Signed mean:** the fitted location μ of a constant Student-t location–scale model, ν=5, df_mean=df_scale=1, fitted separately for each participant and stage. This is not generally the arithmetic average.
-- **Variance:** the same model's distribution variance, σ²ν/(ν−2)=5σ²/3. It is not σ², the variance of a fitted mean, or the ordinary sample variance.
-- **MAE:** the arithmetic mean of absolute valid recorded values. It is neither |μ| nor a Student-t estimate of latent E|Y|.
+The quantity on each axis depends on the figure.
+
+- **Signed mean.** The fitted location μ of a constant Student-t location–scale model with ν=5, fitted separately for each participant and stage.
+- **Variance.** The same model's within-person trial variance, σ²ν/(ν−2)=5σ²/3, where σ is the fitted scale.
+- **Mean absolute error (MAE).** The arithmetic mean of the absolute values of that participant's valid recorded errors for the stage.
 
 At least five valid observations are needed for a stage fit; the shared fitter also checks exact observations and identifiability. Failed fits remain unavailable with messages, without a substitute OLS estimate. Proven censoring contributes tail probabilities at the signed boundary; an uncapped prediction is not substituted as an exact measurement. Raw arithmetic mean and sample variance are exported separately from fitted parameters.
 
-## What the large group point and crosshair represent
-For the n participants with both coordinates available, the large point is (mean(x_i), mean(y_i)). Each participant has equal weight, irrespective of their valid shot count. It is **an arithmetic mean of participant-level estimates**, not a new pooled Student-t fit across all shots. For variance panels it averages participant model variances, not the variance of participant means.
+## How the population point is fitted
 
-The horizontal arm is ±SD(x_i)/√n and the vertical arm is ±SD(y_i)/√n, using sample SD (ddof=1) across participants separately on each axis. Thus these are **marginal ±1 SEM**, not trial SD, 95% confidence intervals, or a joint confidence region. The axes are calculated separately but the observations remain paired; this does not assert statistical independence of baseline and test. Crosshairs require n≥2, use zorder=5, and sit above individual points at zorder=3.
+For each training group, task, channel and figure, use one vector per participant, $z_i=(x_i,y_i)$, with both coordinates available. Fit a bivariate Student-t distribution with fixed $\nu=5$ by maximum likelihood. Its two-dimensional location $\mu=(\mu_x,\mu_y)$ gives the coordinates of the large symbol. Its full, positive-definite $2\times2$ scatter matrix $S$ allows the two stages to be correlated. For this Student-t model the population covariance is $5S/3$. The matrix describes dispersion among paired participant summaries.
+
+The fit updates a single weight per participant using the squared Mahalanobis distance $d_i^2=(z_i-\mu)^\mathsf{T}S^{-1}(z_i-\mu)$. At the fitted solution, $w_i=7/(5+d_i^2)$ and $\mu=\sum_i w_i z_i/\sum_i w_i$. A pair far from the fitted center relative to the shape and orientation of the cloud receives a smaller weight on **both** coordinates. All complete pairs still appear in the scatterplot. Each participant contributes one pair regardless of stage trial counts. The group model treats participant-stage estimates as observed values, conditioning on their fitted coordinates. [Bivariate density and parameter definitions in SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.multivariate_t.html).
+
+The three figures and four panels give 36 separate population fits across the three training groups. Fit and plot coordinates use the original measurement units, including squared units for variance. The variance axes use a zero-safe logarithmic display after fitting. The enlarged angle insets show the corresponding full-panel fit. The large symbols display point estimates alone. Older revisions displayed arithmetic means and marginal ±1 SEM crosshairs.
+
+For variance and MAE, individual summaries are nonnegative. An elliptical Student-t distribution assigns probability across the real plane. Its location here summarizes the observed cloud. This support difference limits its use for predicting new variances or absolute errors.
 
 ## Paired summaries versus between-group inference
 The companion table calculates each person's d_i=y_i−x_i, its mean/SD/SEM, paired t-test, Wilcoxon signed-rank test (zero_method=wilcox), and Cohen's dz=mean(d)/SD(d). Tests require n≥2 and nondegenerate differences. The paired t-test uses scipy.stats.ttest_rel(test,baseline). These tests ask about **within-group stage change**, not differences in change between training groups. Their p-values are not automatically corrected across all displayed endpoints/groups.
 
-The SEM of a paired change is SD(y−x)/√n; it is not recoverable by simply adding the two crosshair arms. Crosshair overlap is not a hypothesis test. “Significant in one group, nonsignificant in another” does not establish a group difference; Figure 3 or Figure 7 uses direct between-group change comparisons, under a different loader.
+The distance of a fitted center above or below the identity line is a descriptive comparison. Its vertical displacement at the center's baseline coordinate is $\mu_y-\mu_x$. The paired t-test in the companion table targets the arithmetic mean of the individual differences. Figure 3 and Figure 7 use a separate loader to compare changes directly between training groups.
 
 For signed means, y<x only means a numerical decrease; improvement means approaching zero. For MAE/variance, smaller values describe lower observed absolute error/model dispersion. The exported percentage below y=x should therefore not be called an improvement rate for signed means.
 
@@ -38,10 +44,30 @@ Signed means and variances use separate 2×2 figures, approximately 180×170 mm.
 
 Variance uses symlog with linthresh=0.01 for strength squared and 0.1 for degree squared, linscale=0.6. This changes display only. Conditional angle insets use the 85th percentile of absolute coordinates times 1.12, while the full panel retains every point. Long statistics are external tables rather than text over the data.
 
-Outputs under results/baseline_vs_transfer_robust include subject_baseline_vs_transfer_metrics.csv, group_summary_statistics.csv, subject_training_outlier_summary.csv, publication_statistics.csv/md, figure files and METHODS.txt. Source CSVs are unchanged. Check fit_success, actual n, censor counts and raw-versus-model summaries before interpreting apparent changes; heavy-tail fitting does not guarantee a stable variance estimate.
+The figure outputs are in `results/baseline_vs_transfer_robust/`. The three names below identify the endpoint supplied to the population fit.
+
+| Figure | One participant's (baseline, post-test) coordinates |
+|---|---|
+| [fig1a_signed_means.png](https://github.com/Motor-Learning-Lab/Billiards/blob/cf46044f9da4db344fa50af6faf06346cef91c6c/results/baseline_vs_transfer_robust/fig1a_signed_means.png) | Signed locations from the two stage fits, in strength units or degrees |
+| [fig1b_variances.png](https://github.com/Motor-Learning-Lab/Billiards/blob/cf46044f9da4db344fa50af6faf06346cef91c6c/results/baseline_vs_transfer_robust/fig1b_variances.png) | Within-person trial variances from the two stage fits, in squared units |
+| [fig2_supplementary_abs_errors_baseline_vs_transfer.png](https://github.com/Motor-Learning-Lab/Billiards/blob/cf46044f9da4db344fa50af6faf06346cef91c6c/results/baseline_vs_transfer_robust/fig2_supplementary_abs_errors_baseline_vs_transfer.png) | Mean absolute recorded errors at the two stages, in strength units or degrees |
+
+`subject_baseline_vs_transfer_metrics.csv` contains the participant estimates used for the plotted points. Running the plotting entry point with `--metrics-csv` pointing to that table reproduces the figures from those estimates. `population_points.csv` gives the group fits used for the large, black-outlined symbols. The companion paired tests and arithmetic descriptive summaries are in the group and publication statistics tables.
+
+## Reproduce and check the revised figures
+
+Run this command in the repository root at the figure revision in [draft PR #10](https://github.com/Motor-Learning-Lab/Billiards/pull/10).
+
+```powershell
+python plot_baseline_vs_transfer.py --metrics-csv results/baseline_vs_transfer_robust/subject_baseline_vs_transfer_metrics.csv
+```
+
+All 36 fits used 10 participant pairs and converged in 24–90 expectation-maximization iterations. An independent numerical likelihood optimization gave the same centers within $2.1\times 10^{-8}$ in the reported units. The figure check matched all 360 participant markers to their saved coordinates and all 36 main-panel and 12 inset centers to the exported locations. [Population-point table](https://github.com/Motor-Learning-Lab/Billiards/blob/cf46044f9da4db344fa50af6faf06346cef91c6c/results/baseline_vs_transfer_robust/population_points.csv). [Estimator](https://github.com/Motor-Learning-Lab/Billiards/blob/cf46044f9da4db344fa50af6faf06346cef91c6c/analysis/robust/bivariate_t.py). [Plotting code](https://github.com/Motor-Learning-Lab/Billiards/blob/cf46044f9da4db344fa50af6faf06346cef91c6c/plots/baseline_transfer/robust_comparison.py).
+
+For example, the circle in variance panel C summarizes angle measurements for participants who trained on the Both task. Its baseline coordinate is 1.548 deg² and its post-test coordinate is 0.510 deg². The point falls below the identity line, indicating a smaller fitted center for within-person angular variance at post-test in this group. A comparison with another training group requires a direct change contrast.
 
 
-## Current organization and verification (2026-11-14)
+## Historical organization and verification (2026-11-14)
 
 Source data: `data/participants/<ID>/processed_csv`; authoritative training: `data/participants/<ID>/outlier_results/labeled_csv`; configuration: `data/group_assignments.json`. Existing outputs are preserved under `results/`. New verification outputs are under `results/refactor_validation/`. Shared strict loader: `common/publication_data.py`.
 
@@ -51,9 +77,9 @@ Historical publication outputs have 62 input-hash mismatches against current dat
 
 Variance display uses symlog: strength linthresh=0.01, angle=0.1, linscale=0.6. Angle insets are conditional and use 85th-percentile absolute-value range times 1.12; all points remain in the main panel.
 
-## Pinned source and callable interface
+## Historical implementation and callable interface
 
-This draft explains [PR #6](https://github.com/ayyyeeeee/Billiards/pull/6), code commit `952ad2831097863cb83951b5bfcb8cf5fdc04d0e`; it is not merged-main documentation.
+The links in this section document the November 14 refactor, including the earlier arithmetic group markers. [Historical PR #6](https://github.com/Motor-Learning-Lab/Billiards/pull/6).
 
 ### plots/baseline_transfer/robust_comparison.py
 
@@ -74,4 +100,4 @@ This draft explains [PR #6](https://github.com/ayyyeeeee/Billiards/pull/6), code
 - [`main()`](https://github.com/ayyyeeeee/Billiards/blob/952ad2831097863cb83951b5bfcb8cf5fdc04d0e/plots/baseline_transfer/robust_comparison.py#L936)
 
 ## Additional group estimators and inference
-The new [[Method-Group-Estimators-and-Hierarchical-Inference]] analysis compares mean, median and trimmed-mean group points and adds a trial-level Bayesian hierarchy with direct group-change contrasts. It is a separate candidate analysis under Issue #7. It does not retroactively turn the existing arithmetic group points or marginal SEM crosshairs into Bayesian estimates.
+The [[Method-Group-Estimators-and-Hierarchical-Inference]] page covers a separate sensitivity analysis of arithmetic means, medians and trimmed means, as well as trial-level Bayesian estimates of group changes. The three scatterplots on this page summarize paired participant estimates with a bivariate Student-t likelihood.
