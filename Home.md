@@ -28,3 +28,5 @@ Public publication was explicitly authorized on 2026-11-14. These pages describe
 
 - [[Method-Group-Estimators-and-Hierarchical-Inference]]
 - [[Figure-Group-Inference-Bivariate-Centers]]
+- [[Figure-Hierarchical-Variance-Scatter]]
+- [[Figure-Across-Subject-Learning-Curves]]
